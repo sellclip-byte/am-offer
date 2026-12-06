@@ -60,6 +60,11 @@
   @media (max-width:900px){.side.l{display:none}.side.r{top:calc(58px + env(safe-area-inset-top));transform:none;left:14px;right:14px;width:auto;padding:14px 14px 12px}.side.r p{display:none}.side.r h2{font-size:19px;margin:8px 0 8px}.side.r .row{display:flex;gap:8px}.side.r .row input{margin:0;flex:1}.side.r .row button{width:auto;padding:0 18px;font-size:16px;white-space:nowrap}.side.r label{display:none}.chips{display:none}}
   @media (max-height:640px) and (max-width:900px){.side.r{display:none}}
   @media (prefers-reduced-motion:reduce){.slide{transition:none}}
+  /* owner 12-05: ProsRing banner on top; customers go to ProsRing */
+  .pr-banner{position:fixed;z-index:6;top:calc(18px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(420px,40vw);display:block}
+  .pr-banner img{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 0 0 2px #0F172A,0 12px 28px rgba(0,0,0,.35)}
+  @media (max-width:900px){.pr-banner{top:calc(58px + env(safe-area-inset-top));width:min(390px,calc(100% - 28px))}.side.r{display:none!important}}
+  @media (max-width:900px) and (max-height:700px){.pr-banner{width:min(300px,calc(100% - 28px))}}
 </style>
 </head>
 <body>
@@ -68,6 +73,7 @@
   <div class="slide" style="background-image:url(am-customer.jpg)"></div>
 </div>
 <div class="brand">am-offer<span>.net</span></div>
+<a class="pr-banner" href="https://prosring.com/?utm_source=am_offer&amp;utm_medium=banner"><img src="prosring-banner.jpg" width="390" height="250" alt="ProsRing: your pro is 2 taps away. AC, plumber, electrician, handyman. Pick, add your ZIP, text or call."></a>
 <form class="side l" id="proForm" autocomplete="on">
   <span class="tag">FOR PROS</span>
   <h2>Join thousands of local pros</h2>
@@ -118,7 +124,7 @@
 </form>
 <div class="dock">
   <div class="line" id="line">Pros: get messages from customers near you</div>
-  <a class="btn" id="go" href="https://texcontractor.com/?utm_source=am_offer&amp;utm_medium=site&amp;utm_campaign=pro">AM OFFER →</a>
+  <a class="btn" id="go" href="https://prosring.com/join?from=am_offer">AM OFFER →</a>
   <a class="call" href="tel:+18173440807">📞 Call us <b>(817) 344-0807</b></a>
   <div class="chips" id="chips"></div>
   <div class="dots" role="tablist" aria-label="Choose"><button class="on" aria-label="For pros"></button><button aria-label="For customers"></button></div>
@@ -126,21 +132,21 @@
 <footer>
   <a href="tel:+18173440807">📞 (817) 344-0807</a>
   <button type="button" id="aboutBtn">About</button>
-  <a href="https://texcontractor.com/privacy.html?utm_source=am_offer">Privacy</a>
-  <a href="https://texcontractor.com/terms.html?utm_source=am_offer">Terms</a>
+  <a href="https://prosring.com/privacy">Privacy</a>
+  <a href="https://prosring.com/terms">Terms</a>
 </footer>
 <dialog id="about">
   <h2>About AM Offer</h2>
   <p>AM Offer connects local customers and home service pros. Customers find a pro and text them directly. Pros join free and get messages from customers near them.</p>
-  <p>AM Offer is part of <a href="https://texcontractor.com/?utm_source=am_offer" style="color:#0a58ca">TexContractor.com</a>.</p>
+  <p>AM Offer is part of <a href="https://prosring.com/?utm_source=am_offer" style="color:#0a58ca">ProsRing.com</a>.</p>
   <p>Questions? Call us: <a href="tel:+18173440807" style="color:#0a58ca">(817) 344-0807</a></p>
   <form method="dialog"><button>Close</button></form>
 </dialog>
 <script>
 (function(){
   var S=[
-    {line:'Pros: get messages from customers near you',chips:['✓ Free to join','✓ No lead fees','✓ Customers text you directly'],href:'https://texcontractor.com/?utm_source=am_offer&utm_medium=site&utm_campaign=pro'},
-    {line:'Need a pro? Text one directly',chips:['✓ Free for customers','✓ 60+ services','✓ Text pros directly'],href:'https://texcontractor.com/?utm_source=am_offer&utm_medium=site&utm_campaign=customer'}
+    {line:'Pros: get messages from customers near you',chips:['✓ Free to join','✓ No lead fees','✓ Customers text you directly'],href:'https://prosring.com/join?from=am_offer'},
+    {line:'Need a pro? Text one directly',chips:['✓ Free for customers','✓ 60+ services','✓ Text pros directly'],href:'https://prosring.com/?utm_source=am_offer&utm_medium=site&utm_campaign=customer'}
   ];
   var slides=document.querySelectorAll('.slide'),dots=document.querySelectorAll('.dots button'),line=document.getElementById('line'),go=document.getElementById('go'),chips=document.getElementById('chips'),i=0,t;
   function show(n){i=n;slides.forEach(function(s,k){s.classList.toggle('on',k===n)});dots.forEach(function(d,k){d.classList.toggle('on',k===n)});line.textContent=S[n].line;go.href=S[n].href;chips.innerHTML=S[n].chips.map(function(c){return '<span>'+c+'</span>'}).join('')}
@@ -152,9 +158,9 @@
   function zipLookup(z){return fetch('https://api.zippopotam.us/us/'+z).then(function(r){return r.ok?r.json():null}).then(function(j){var p=j&&j.places&&j.places[0];return p?{city:p['place name'],state:p['state abbreviation']}:null}).catch(function(){return null})}
   function okZip(z){return /^\d{5}$/.test(z)}
   document.getElementById('custForm').onsubmit=function(e){e.preventDefault();var z=document.getElementById('custZip').value.trim(),er=document.getElementById('custErr');if(!okZip(z)){er.textContent='Please enter a 5-digit ZIP code.';return}er.textContent='';var b=this.querySelector('button');b.disabled=true;
-    zipLookup(z).then(function(l){var u=TC+'requests.html?post=1'+(l?'&city='+encodeURIComponent(l.city)+'&state='+l.state:'')+'&utm_source=am_offer&utm_medium=site&utm_campaign=customer_zip';location.href=u})};
+    zipLookup(z).then(function(l){var u='https://prosring.com/?zip='+z+'&utm_source=am_offer&utm_medium=site&utm_campaign=customer_zip';location.href=u})};
   document.getElementById('proForm').onsubmit=function(e){e.preventDefault();var sv=document.getElementById('proSvc').value,z=document.getElementById('proZip').value.trim(),er=document.getElementById('proErr');if(!sv){er.textContent='Please choose your service.';return}if(z&&!okZip(z)){er.textContent='Please enter a 5-digit ZIP code.';return}er.textContent='';var b=this.querySelector('button');b.disabled=true;
-    (z?zipLookup(z):Promise.resolve(null)).then(function(l){var u=TC+'contractor-register.html?from=start'+(sv!=='other'?'&service='+encodeURIComponent(sv):'')+(l?'&state='+l.state+'&city='+encodeURIComponent(l.city):'')+'&utm_source=am_offer&utm_medium=site&utm_campaign=pro_join';location.href=u})};
+    (z?zipLookup(z):Promise.resolve(null)).then(function(l){var u='https://prosring.com/join?from=am_offer'+(sv!=='other'?'&service='+encodeURIComponent(sv):'')+(z?'&zip='+z:'');location.href=u})};
   window.addEventListener('pageshow',function(){document.querySelectorAll('.side button').forEach(function(b){b.disabled=false})});
   show(0);start();
   if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})}).catch(function(){});
